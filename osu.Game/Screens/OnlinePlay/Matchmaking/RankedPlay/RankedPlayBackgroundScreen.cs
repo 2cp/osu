@@ -25,13 +25,13 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
 
         public RankedPlayColourScheme? ColourScheme
         {
-            set
+            set => Schedule(() =>
             {
                 if (value != null)
                     background.FadeColours(value.PrimaryDarker.Darken(0.5f), value.PrimaryDarkest.Darken(0.5f));
                 else
                     background.FadeColours(Color4Extensions.FromHex("#15061e"), Color4Extensions.FromHex("#240d36"));
-            }
+            });
         }
 
         public RankedPlayBackgroundScreen()
