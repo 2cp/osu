@@ -35,15 +35,7 @@ namespace osu.Game.Screens.Edit.Components.Timelines.Summary.Parts
                         Debug.Assert(args.NewItems != null);
 
                         foreach (var group in args.NewItems.OfType<ControlPointGroup>())
-                        {
-                            // as an optimisation, don't add a visualisation if there are already groups with the same types in close proximity.
-                            // for newly added control points (ie. lazer editor first where group is added empty) we always skip for simplicity.
-                            // that is fine, because cases where this is causing a performance issue are mostly where external tools were used to create an insane number of points.
-                            if (Children.Any(g => Math.Abs(g.Group.Time - group.Time) < 500 && g.IsVisuallyRedundant(group)))
-                                continue;
-
-                            Add(new GroupVisualisation(group));
-                        }
+                            addGroup(group);
 
                         break;
 
@@ -66,13 +58,24 @@ namespace osu.Game.Screens.Edit.Components.Timelines.Summary.Parts
                                 // which would allow this to be handled better.
                                 Clear();
                                 foreach (var g in controlPointGroups)
-                                    Add(new GroupVisualisation(g));
+                                    addGroup(g);
                             }
                         }
 
                         break;
                 }
             }, true);
+        }
+
+        private void addGroup(ControlPointGroup group)
+        {
+            // as an optimisation, don't add a visualisation if there are already groups with the same types in close proximity.
+            // for newly added control points (ie. lazer editor first where group is added empty) we always skip for simplicity.
+            // that is fine, because cases where this is causing a performance issue are mostly where external tools were used to create an insane number of points.
+            if (Children.Any(g => Math.Abs(g.Group.Time - group.Time) < 500 && g.IsVisuallyRedundant(group)))
+                return;
+
+            Add(new GroupVisualisation(group));
         }
     }
 }
