@@ -1,13 +1,16 @@
 ﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
+using osu.Framework.Testing;
 using osu.Game.Beatmaps.ControlPoints;
 using osu.Game.Rulesets.Osu;
 using osu.Game.Screens.Edit;
 using osu.Game.Screens.Edit.Components.Timelines.Summary;
+using osu.Game.Screens.Edit.Components.Timelines.Summary.Parts;
 using osuTK;
 
 namespace osu.Game.Tests.Visual.Editing
@@ -32,22 +35,39 @@ namespace osu.Game.Tests.Visual.Editing
             editorBeatmap = new EditorBeatmap(beatmap);
         }
 
-        protected override void LoadComplete()
+        [SetUpSteps]
+        public void SetUpSteps()
         {
-            base.LoadComplete();
-
             AddStep("create timeline", () =>
             {
                 // required for track
                 Beatmap.Value = CreateWorkingBeatmap(editorBeatmap.PlayableBeatmap);
 
-                Add(new SummaryTimeline
+                Child = new SummaryTimeline
                 {
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
                     Size = new Vector2(500, 50)
-                });
+                };
             });
+        }
+
+        [Test]
+        public void TestRemovingHiddenGroupDoesNotDisplayRedundantGroups()
+        {
+            int displayedGroups = 0;
+
+            AddStep("add timing points in close proximity", () =>
+            {
+                for (int i = 0; i < 5; i++)
+                    editorBeatmap.ControlPointInfo.Add(1000 + i * 100, new TimingControlPoint { BeatLength = 100 });
+            });
+
+            AddStep("store displayed group count", () => displayedGroups = this.ChildrenOfType<GroupVisualisation>().Count());
+            AddAssert("group at 1200 not displayed", () => this.ChildrenOfType<GroupVisualisation>().All(g => g.Group.Time != 1200));
+
+            AddStep("remove group at 1200", () => editorBeatmap.ControlPointInfo.RemoveGroup(editorBeatmap.ControlPointInfo.GroupAt(1200)));
+            AddAssert("displayed group count unchanged", () => this.ChildrenOfType<GroupVisualisation>().Count(), () => Is.EqualTo(displayedGroups));
         }
     }
 }
