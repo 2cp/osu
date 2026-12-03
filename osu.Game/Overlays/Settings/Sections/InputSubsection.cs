@@ -71,16 +71,15 @@ namespace osu.Game.Overlays.Settings.Sections
             }
             else
             {
-                // enable auto size transform momentarily for smooth pop in animation, and disable it right after the transform is added.
+                // enable auto size transform momentarily for smooth pop in animation, and disable it once the pop in animation has completed.
                 // we don't want this specification to apply when a dropdown in the input settings is being open, it causes too slow animation.
-                // (try removing the schedule below then watch a settings dropdown menu opening animation).
+                // (try removing the OnComplete below then watch a settings dropdown menu opening animation).
                 FlowContent.AutoSizeDuration = state.NewValue == state.OldValue ? 0 : 300;
                 FlowContent.AutoSizeEasing = Easing.OutQuint;
                 FlowContent.AutoSizeAxes = Axes.Y;
 
-                FlowContent.FadeIn(300, Easing.OutQuint);
-
-                ScheduleAfterChildren(() => FlowContent.AutoSizeDuration = 0);
+                FlowContent.FadeIn(300, Easing.OutQuint)
+                           .OnComplete(_ => FlowContent.AutoSizeDuration = 0);
             }
         }
 
